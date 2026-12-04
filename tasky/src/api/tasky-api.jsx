@@ -1,13 +1,13 @@
 export const getTasks = async () => {
     const res = await fetch(
-        `http://localhost:8080/api/tasks`
+        `http://localhost:9000/api/tasks`
     )
     return res.json(); 
 }; 
 
 export const addTask = async(data) => {
     const res = await fetch(
-        `http://localhost:8008/api/tasks`, 
+        `http://localhost:9000/api/tasks`, 
         {
             method: 'POST',
             headers: {
@@ -21,7 +21,7 @@ export const addTask = async(data) => {
 
 export const deleteTask = async (id) => {
     const res = fetch(
-        `http://localhost:8080/api/tasks/${id}`, 
+        `http://localhost:9000/api/tasks/${id}`, 
         {
             method: 'DELETE' 
         }
@@ -31,7 +31,7 @@ export const deleteTask = async (id) => {
 
 export const updateTask = async (data) => {
     const res = await fetch(
-        `http://localhost:8080/api/tasks/${data._id}`, 
+        `http://localhost:9000/api/tasks/${data._id}`, 
         {
             method: 'PUT',
             headers: {

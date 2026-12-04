@@ -83,7 +83,7 @@ function App() {
         align="center"
         gutterBottom
         sx={{
-          backgrounColor: 'primary.main',
+          backgroundColor: 'primary.main',
           textAlign: 'center',
           color: 'lightblue',
           padding: '20px',
@@ -116,7 +116,7 @@ function App() {
         deleteTask={() => deleteHandler(index)}
       />
     ))}
-    <AddTaskForm subit={formSubmitHandler} change={formChangeHandler} />
+    <AddTaskForm submit={formSubmitHandler} change={formChangeHandler} />
   </Grid>
 </Container>
 
@@ -126,19 +126,15 @@ function App() {
     borderTop: (theme) => `1px solid ${theme.palette.divider}`,
     my: 6,
     py: 6, 
-    backgrounColor: 'primary.main',
+    backgroundColor: 'primary.main',
     color: 'white',
     borderRadius: 2, 
     p: 2
   }}
   >
     <Grid container justifyContent="center">
-      <AddTaskForm 
-        submit={formSubmitHandler} 
-        change={formChangeHandler}
-  />
-  </Grid>
-</Container>
+    </Grid>
+  </Container>
     </div>
   )
 }

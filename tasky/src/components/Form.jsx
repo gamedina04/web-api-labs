@@ -15,34 +15,52 @@ const AddTaskForm = (props) => {
    >
     <div>
       <TextField
-      required
-      id="outlined-required"
-      name="title"
-      label="Task Title"
-      slotProps={{ inputLabel: { shrink: true } }}
-      onChange={(event) => props.change(event)}
+        required
+        id="outlined-required"
+        name="title"
+        label="Task Title"
+        slotProps={{ inputLabel: { shrink: true } }}
+        value={props.formState?.title || ""}
+        onChange={(event) => props.change(event)}
       />
     </div>
     <div>
       <TextField
-      required
-      name="deadline"
-      label="Deadline"
-      slotProps={{ inputLabel: { shrink: true } }}
-      type="date"
-      onChange={(event) => props.change(event)}
+        required
+        name="deadline"
+        label="Deadline"
+        slotProps={{ inputLabel: { shrink: true } }}
+        type="date"
+        value={props.formState?.deadline || ""}
+        onChange={(event) => props.change(event)}
       />
     </div>
     <div>
       <TextField
-      name="description"
-      id="outlined-multiline-static"
-      label="Task Details"
-      slotProps={{ inputLabel: { shrink: true } }}
-      multiline
-      rows={4}
-      onChange={(event) => props.change(event)}
+        name="description"
+        id="outlined-multiline-static"
+        label="Task Details"
+        slotProps={{ inputLabel: { shrink: true } }}
+        multiline
+        rows={4}
+        value={props.formState?.description || ""}
+        onChange={(event) => props.change(event)}
       />
+    </div>
+    <div>
+      <TextField
+        name="priority"
+        id="outlined-priority"
+        label="Priority"
+        slotProps={{ inputLabel: { shrink: true } }}
+        select
+        value={props.formState?.priority || "Low"}
+        onChange={(event) => props.change(event)}
+      >
+        <option value="Low">Low</option>
+        <option value="Medium">Medium</option>
+        <option value="High">High</option>
+      </TextField>
     </div>
     <div>
       <Button

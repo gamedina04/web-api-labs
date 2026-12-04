@@ -17,9 +17,11 @@ const priorityColors = {
 
 const Task = (props) => {
 
+        const id = props.key || props._id;
+
         return (
            <Grid 
-           key={props.id}
+           key={id}
            size={{ xs: 12, md: 4}}
            >
   <Card
