@@ -1,22 +1,26 @@
 import './App.css';
 import Task from './components/Task';
-import React, { useState, useEffect } from 'react'; 
+import React, { useState, useEffect } from 'react';
 import AddTaskForm from './components/Form';
-import { v4 as uuidv4 } from 'uuid'; 
+import Register from './components/Register';
+import Login from './components/Login';
+import { v4 as uuidv4 } from 'uuid';
 import Typography from '@mui/material/Typography';
-import Container from '@mui/material/Container'; 
+import Container from '@mui/material/Container';
 import Grid from '@mui/material/Grid';
 import { getTasks, addTask, deleteTask, updateTask } from "./api/tasky-api";
 
 function App() {
 
     const [ taskState, setTaskState ] = useState({ tasks: [] });
+    const [ authView, setAuthView ] = useState('register'); // 'register' | 'login'
+    const [ isAuthenticated, setIsAuthenticated ] = useState(false);
 
     useEffect(() => {
       getTasks().then(tasks => {
         setTaskState({ tasks: tasks })
       });
-    }, []) 
+    }, [])
 
     const [ formState, setFormState ] = useState({
     title: "",
@@ -28,9 +32,9 @@ function App() {
 
   const doneHandler = (taskIndex) => {
     const tasks = [...taskState.tasks];
-    tasks[taskIndex].done = !tasks[taskIndex].done; 
+    tasks[taskIndex].done = !tasks[taskIndex].done;
     updateTask(tasks[taskIndex]);
-    setTaskState({tasks}); 
+    setTaskState({tasks});
   };
 
   const deleteHandler = (taskIndex) => {
@@ -38,7 +42,7 @@ function App() {
     const id = tasks[taskIndex]._id;
     tasks.splice(taskIndex, 1);
     deleteTask(id);
-    setTaskState({tasks}); 
+    setTaskState({tasks});
   };
 
     const formChangeHandler = (event) => {
@@ -56,13 +60,13 @@ function App() {
           break;
       case "priority":
         form.priority = event.target.value;
-        break; 
+        break;
       default:
           form = formState;
     }
     setFormState(form);
   }
-  console.log(formState); 
+  console.log(formState);
 
   const formSubmitHandler = async (event) => {
     event.preventDefault();
@@ -70,7 +74,56 @@ function App() {
     const form = { ...formState};
     const newTask = await addTask(form);
     tasks.push(newTask);
-    setTaskState({tasks}); 
+    setTaskState({tasks});
+  }
+
+  const handleRegisterSuccess = () => {
+    setAuthView('login');
+  };
+
+  const handleLoginSuccess = () => {
+    setIsAuthenticated(true);
+    // TODO: load tasks
+  };
+
+  // Show auth views until the user is logged in
+  if (!isAuthenticated) {
+    return (
+      <div className="container">
+        <Container component="main">
+          <Typography
+            component="h1"
+            variant="h2"
+            align="center"
+            gutterBottom
+            sx={{
+              backgroundColor: 'primary.main',
+              textAlign: 'center',
+              color: 'lightblue',
+              padding: '20px',
+              margin: '20px 0 40px 0',
+              borderRadius: 2,
+              cornerRadius: '50%',
+              fontWeight: 'fontWeightLight'
+            }}
+          >
+            Tasky
+          </Typography>
+        </Container>
+
+        {authView === 'register' ? (
+          <Register
+            onRegisterSuccess={handleRegisterSuccess}
+            onSwitchToLogin={() => setAuthView('login')}
+          />
+        ) : (
+          <Login
+            onLoginSuccess={handleLoginSuccess}
+            onSwitchToRegister={() => setAuthView('register')}
+          />
+        )}
+      </div>
+    );
   }
 
   return (
@@ -93,10 +146,10 @@ function App() {
           fontWeight: 'fontWeightLight'
         }}
         >
-          Tasky 
+          Tasky
         </Typography>
         </Container>
-      
+
 <Container maxWidth="md" component="main">
   <Grid
     container
@@ -125,10 +178,10 @@ function App() {
   sx={{
     borderTop: (theme) => `1px solid ${theme.palette.divider}`,
     my: 6,
-    py: 6, 
+    py: 6,
     backgroundColor: 'primary.main',
     color: 'white',
-    borderRadius: 2, 
+    borderRadius: 2,
     p: 2
   }}
   >
@@ -139,4 +192,4 @@ function App() {
   )
 }
 
-export default App; 
+export default App;
