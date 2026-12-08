@@ -169,7 +169,7 @@ function App() {
         deleteTask={() => deleteHandler(index)}
       />
     ))}
-    <AddTaskForm submit={formSubmitHandler} change={formChangeHandler} />
+    <AddTaskForm formState={formState} submit={formSubmitHandler} change={formChangeHandler} />
   </Grid>
 </Container>
 
