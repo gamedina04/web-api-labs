@@ -1,3 +1,9 @@
+const authHeaders = () => {
+    // Login stores the token already prefixed with 'BEARER '
+    const token = localStorage.getItem('token');
+    return token ? { Authorization: token } : {};
+};
+
 export const registerUser = async (username, password) => {
     const res = await fetch(
         `http://localhost:9000/api/users?action=register`,
@@ -40,6 +46,7 @@ export const addTask = async(data) => {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json', 
+                ...authHeaders()
             },
             body: JSON.stringify(data) 
         }
@@ -51,7 +58,10 @@ export const deleteTask = async (id) => {
     const res = fetch(
         `http://localhost:9000/api/tasks/${id}`, 
         {
-            method: 'DELETE' 
+            method: 'DELETE',
+            headers: {
+                ...authHeaders()
+            } 
         }
     )
     return res; 
@@ -64,6 +74,7 @@ export const updateTask = async (data) => {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json', 
+                ...authHeaders()
             }, 
             body: JSON.stringify(data) 
         }
