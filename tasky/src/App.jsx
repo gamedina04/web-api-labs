@@ -16,10 +16,14 @@ function App() {
     const [ authView, setAuthView ] = useState('register'); // 'register' | 'login'
     const [ isAuthenticated, setIsAuthenticated ] = useState(false);
 
-    useEffect(() => {
+    const loadTasks = () => {
       getTasks().then(tasks => {
-        setTaskState({ tasks: tasks })
+        setTaskState({ tasks: Array.isArray(tasks) ? tasks : [] });
       });
+    };
+
+    useEffect(() => {
+      loadTasks();
     }, [])
 
     const [ formState, setFormState ] = useState({
@@ -83,7 +87,7 @@ function App() {
 
   const handleLoginSuccess = () => {
     setIsAuthenticated(true);
-    // TODO: load tasks
+    loadTasks();
   };
 
   // Show auth views until the user is logged in

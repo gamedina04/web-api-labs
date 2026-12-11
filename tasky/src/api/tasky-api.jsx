@@ -33,8 +33,12 @@ export const loginUser = async (username, password) => {
 };
 
 export const getTasks = async () => {
+    // Token is optional but we send it anyway so user-scoped listings work once implemented
     const res = await fetch(
-        `http://localhost:9000/api/tasks`
+        `http://localhost:9000/api/tasks`,
+        {
+            headers: authHeaders()
+        }
     )
     return res.json(); 
 }; 
