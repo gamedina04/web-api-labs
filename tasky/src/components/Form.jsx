@@ -63,6 +63,20 @@ const AddTaskForm = (props) => {
       </TextField>
     </div>
     <div>
+      <TextField
+        name="visibility"
+        id="visibility"
+        label="Visibility"
+        slotProps={{ inputLabel: { shrink: true } }}
+        select
+        value={props.formState?.visibility || "private"}
+        onChange={(event) => props.change(event)}
+      >
+        <option value="private">Private</option>
+        <option value="public">Public</option>
+      </TextField>
+    </div>
+    <div>
       <Button
       type="submit"
       variant="contained"

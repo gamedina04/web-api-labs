@@ -32,10 +32,21 @@ export const loginUser = async (username, password) => {
     return res.json();
 };
 
-export const getTasks = async () => {
-    // Token is optional but we send it anyway so user-scoped listings work once implemented
+export const getUserByUsername = async (username) => {
     const res = await fetch(
-        `http://localhost:9000/api/tasks`,
+        `http://localhost:9000/api/users`
+    )
+    const users = await res.json();
+    return users.find(u => u.username === username);
+};
+
+export const getTasks = async (userId) => {
+    // Public and private tasks visible to logged in users, public only for not logged in
+    const url = userId
+        ? `http://localhost:9000/api/tasks/user/${userId}`
+        : `http://localhost:9000/api/tasks`;
+    const res = await fetch(
+        url,
         {
             headers: authHeaders()
         }

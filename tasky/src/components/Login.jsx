@@ -7,7 +7,7 @@ import Container from '@mui/material/Container';
 import Alert from '@mui/material/Alert';
 import CircularProgress from '@mui/material/CircularProgress';
 import LoginIcon from '@mui/icons-material/Login';
-import { loginUser } from '../api/tasky-api';
+import { loginUser, getUserByUsername } from '../api/tasky-api';
 
 const Login = (props) => {
     const [form, setForm] = useState({ username: '', password: '' });
@@ -27,7 +27,9 @@ const Login = (props) => {
             if (result.success && result.token) {
                 // The backend returns the token already prefixed with 'BEARER '
                 localStorage.setItem('token', result.token);
-                props.onLoginSuccess();
+                // Look up the user so the app knows whose tasks to load
+                const user = await getUserByUsername(form.username);
+                props.onLoginSuccess(user ? user._id : null);
             } else {
                 setStatus({ loading: false, error: result.msg || 'Login failed' });
             }

@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react';
 import AddTaskForm from './components/Form';
 import Register from './components/Register';
 import Login from './components/Login';
-import { v4 as uuidv4 } from 'uuid';
 import Typography from '@mui/material/Typography';
 import Container from '@mui/material/Container';
 import Grid from '@mui/material/Grid';
@@ -15,38 +14,52 @@ function App() {
     const [ taskState, setTaskState ] = useState({ tasks: [] });
     const [ authView, setAuthView ] = useState('register'); // 'register' | 'login'
     const [ isAuthenticated, setIsAuthenticated ] = useState(false);
+      // Logged-in user, populated on login (id is the user's _id)
+      const [ user, setUser ] = useState({ id: null });
 
     const loadTasks = () => {
-      getTasks().then(tasks => {
+      // Public list when logged out and own tasks (private + public) when logged in
+      getTasks(user.id).then(tasks => {
         setTaskState({ tasks: Array.isArray(tasks) ? tasks : [] });
       });
     };
 
+    // Reload the task list when the logged-in user changes
     useEffect(() => {
       loadTasks();
-    }, [])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [user.id])
 
     const [ formState, setFormState ] = useState({
     title: "",
     description: "",
     deadline: "",
-    priority: "Low"
+      priority: "Low",
+      visibility: "private"
   });
 
 
-  const doneHandler = (taskIndex) => {
-    const tasks = [...taskState.tasks];
-    tasks[taskIndex].done = !tasks[taskIndex].done;
-    updateTask(tasks[taskIndex]);
-    setTaskState({tasks});
+  const doneHandler = async (taskId) => {
+    const task = taskState.tasks.find(t => t._id === taskId);
+    if (!task) return;
+    const updated = await updateTask({ ...task, done: !task.done });
+    if (updated?.code !== 200) {
+      // Not allowed so sync with the server instead of editing
+      loadTasks();
+      return;
+    }
+    const tasks = taskState.tasks.map(t => t._id === taskId ? { ...t, done: !t.done } : t);
+    setTaskState({ tasks });
   };
 
-  const deleteHandler = (taskIndex) => {
-    const tasks = [...taskState.tasks];
-    const id = tasks[taskIndex]._id;
-    tasks.splice(taskIndex, 1);
-    deleteTask(id);
-    setTaskState({tasks});
+  const deleteHandler = async (taskId) => {
+    const res = await deleteTask(taskId);
+    if (res.status !== 204) {
+      // Delete rejected, sync with server
+      loadTasks();
+      return;
+    }
+    setTaskState({ tasks: taskState.tasks.filter(t => t._id !== taskId) });
   };
 
     const formChangeHandler = (event) => {
@@ -65,6 +78,9 @@ function App() {
       case "priority":
         form.priority = event.target.value;
         break;
+      case "visibility":
+        form.visibility = event.target.value;
+        break;
       default:
           form = formState;
     }
@@ -74,20 +90,22 @@ function App() {
 
   const formSubmitHandler = async (event) => {
     event.preventDefault();
-    const tasks = taskState.tasks?[ ...taskState.tasks]:[];
-    const form = { ...formState};
+    const form = { ...formState };
+    // Merge private tasks into the list of the logged-in user
     const newTask = await addTask(form);
-    tasks.push(newTask);
-    setTaskState({tasks});
+    const merged = [newTask, ...(taskState.tasks || [])].filter(t => t && t._id);
+    setTaskState({ tasks: merged });
+    setFormState({ title: "", description: "", deadline: "", priority: "Low", visibility: "private" });
   }
 
   const handleRegisterSuccess = () => {
     setAuthView('login');
   };
 
-  const handleLoginSuccess = () => {
+  const handleLoginSuccess = (userId) => {
     setIsAuthenticated(true);
-    loadTasks();
+    setUser({ id: userId });
+    // The useEffect on user.id loads the user's tasks
   };
 
   // Show auth views until the user is logged in
@@ -161,16 +179,18 @@ function App() {
     alignItems="flex-start"
     justifyContent="center"
   >
-    {taskState.tasks.map((task, index) => (
+    {taskState.tasks.map((task) => (
       <Task
         title={task.title}
         description={task.description}
         deadline={task.deadline}
         priority={task.priority}
         done={task.done}
+        visibility={task.visibility}
         key={task._id}
-        markDone={() => doneHandler(index)}
-        deleteTask={() => deleteHandler(index)}
+        readOnly={!isAuthenticated}
+        markDone={() => doneHandler(task._id)}
+        deleteTask={() => deleteHandler(task._id)}
       />
     ))}
     <AddTaskForm formState={formState} submit={formSubmitHandler} change={formChangeHandler} />

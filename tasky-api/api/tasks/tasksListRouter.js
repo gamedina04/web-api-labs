@@ -5,7 +5,7 @@ import Task from './taskModel';
 const tasksListRouter = express.Router(); // eslint-disable-line
 
 tasksListRouter.get('/', async (req, res) => {
-  const tasks = await Task.find().populate('userId', 'username');
+  const tasks = await Task.find({ visibility: 'public' }).populate('userId', 'username');
   res.status(200).json(tasks);
 });
 
