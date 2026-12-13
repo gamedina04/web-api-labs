@@ -7,6 +7,9 @@ import Login from './components/Login';
 import Typography from '@mui/material/Typography';
 import Container from '@mui/material/Container';
 import Grid from '@mui/material/Grid';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import LogoutIcon from '@mui/icons-material/Logout';
 import { getTasks, addTask, deleteTask, updateTask } from "./api/tasky-api";
 
 function App() {
@@ -108,6 +111,15 @@ function App() {
     // The useEffect on user.id loads the user's tasks
   };
 
+  const handleLogout = () => {
+    // Drop the token and return to the logged-out view
+    localStorage.removeItem('token');
+    setIsAuthenticated(false);
+    setUser({ id: null });
+    setTaskState({ tasks: [] });
+    // useEffect reloads the public task list
+  };
+
   // Show auth views until the user is logged in
   if (!isAuthenticated) {
     return (
@@ -170,6 +182,17 @@ function App() {
         >
           Tasky
         </Typography>
+        <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
+          <Button
+            variant="outlined"
+            color="inherit"
+            sx={{ color: 'white', borderColor: 'white' }}
+            startIcon={<LogoutIcon />}
+            onClick={handleLogout}
+          >
+            Log out
+          </Button>
+        </Box>
         </Container>
 
 <Container maxWidth="md" component="main">
