@@ -1,5 +1,6 @@
 import dotenv from 'dotenv';
 import express from 'express';
+import tasksListRouter from './api/tasks/tasksListRouter';
 import tasksRouter from './api/tasks';
 import usersRouter from './api/users';
 import './db';
@@ -25,12 +26,15 @@ const port = process.env.PORT;
 // Enable CORS for all requests
 app.use(cors());
 
-app.use(express.static('public'));
-
 app.use(express.json());
 
+// APIs before static files so JSON errors don't eat it up with a static index.html
+// Listing works without a token but edits still require authentication
+app.use('/api/tasks', tasksListRouter);
 app.use('/api/tasks', authenticate, tasksRouter);
 app.use('/api/users', usersRouter);
+
+app.use(express.static('public'));
 
 app.use(errHandler);
 

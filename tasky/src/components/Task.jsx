@@ -70,6 +70,16 @@ const Task = (props) => {
         >
             {props.description}
         </Typography>
+        {props.visibility && (
+            <Typography
+            component="p"
+            variant="subtitle2"
+            align="center"
+            sx={{ textTransform: 'capitalize' }}
+            >
+                {props.visibility}
+            </Typography>
+        )}
     </CardContent>
 
     <CardActions
@@ -78,24 +88,28 @@ const Task = (props) => {
         padding: '20px'
     }}
     >
-        <Button
-        variant="contained"
-        size="small"
-        color="success"
-        onClick={props.markDone}
-        endIcon={<CheckIcon />}
-        >
-            Done 
-        </Button>
-        <Button
-        variant="contained"
-        size="small"
-        color="error"
-        onClick={props.deleteTask}
-        endIcon={<DeleteIcon />}
-        >
-            Delete 
-        </Button>
+        {props.readOnly ? null : (
+            <>
+                <Button
+                variant="contained"
+                size="small"
+                color="success"
+                onClick={props.markDone}
+                endIcon={<CheckIcon />}
+                >
+                    Done 
+                </Button>
+                <Button
+                variant="contained"
+                size="small"
+                color="error"
+                onClick={props.deleteTask}
+                endIcon={<DeleteIcon />}
+                >
+                    Delete 
+                </Button>
+            </>
+        )}
     </CardActions>
   </Card>
 </Grid>

@@ -15,7 +15,7 @@ const UserSchema = new Schema({
 // Validate password format on user creation/update
 UserSchema.pre('save', async function() {
   const saltRounds = 12; // You can adjust the number of salt rounds
-  
+
   if (this.isModified('password') || this.isNew) {
     try {
       // Check if new password meets requirements
@@ -24,17 +24,18 @@ UserSchema.pre('save', async function() {
           'Password must be at least 8 characters long and contain uppercase, lowercase, a number, and a special character (@$!%*?&)'
         );
       }
-      
+
       const hash = await bcrypt.hash(this.password, saltRounds);
       this.password = hash;
     } catch (error) {
-      throw new Error(error);
+      // Re-throw the original error so its message survives (otherwise you get things like Error: Error:)
+      throw error;
     }
-  } 
+  }
 });
 
-UserSchema.methods.comparePassword = async function (passw) { 
-    return await bcrypt.compare(passw, this.password); 
+UserSchema.methods.comparePassword = async function (passw) {
+    return await bcrypt.compare(passw, this.password);
 };
 
 UserSchema.statics.findByUserName = function (username) {

@@ -3,7 +3,7 @@ import User from './userModel';
 import jwt from 'jsonwebtoken';
 
 
-const router = express.Router(); 
+const router = express.Router();
 
 // Get all users
 router.get('/', async (req, res) => {
@@ -25,7 +25,11 @@ router.post('/', async (req, res) => {
     } catch (error) {
         // Log the error and return a generic error message
         console.error(error);
-        res.status(500).json({ success: false, msg: 'Internal server error.' });
+        // Validation messages, the usual
+        const msg = error.errors
+            ? 'Password does not meet requirements'
+            : error.message;
+        res.status(400).json({ success: false, msg });
     }
 });
 
