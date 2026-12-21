@@ -7,7 +7,7 @@ import Container from '@mui/material/Container';
 import Alert from '@mui/material/Alert';
 import CircularProgress from '@mui/material/CircularProgress';
 import LockIcon from '@mui/icons-material/Lock';
-import { registerUser } from '../api/tasky-api';
+import { registerUser } from '../api/someday-api';
 
 const Register = (props) => {
     const [form, setForm] = useState({ username: '', password: '', confirmPassword: '' });
@@ -37,7 +37,7 @@ const Register = (props) => {
             } else {
                 setStatus({ loading: false, error: result.msg || 'Registration failed.', success: false });
             }
-        } catch (err) {
+        } catch {
             setStatus({ loading: false, error: 'Unable to connect to the server.', success: false });
         }
     };

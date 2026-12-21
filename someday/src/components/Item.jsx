@@ -9,13 +9,7 @@ import Typography from '@mui/material/Typography';
 import DeleteIcon from '@mui/icons-material/Delete';
 import CheckIcon from '@mui/icons-material/Check';
 
-const priorityColors = {
-    Low: '#5bb4c4',
-    Medium: '#f39c12',
-    High: '#e74c3c', 
-}; 
-
-const Task = (props) => {
+const Item = (props) => {
 
         const id = props.key || props._id;
 
@@ -26,7 +20,7 @@ const Task = (props) => {
            >
   <Card
     sx={{
-      backgroundColor: props.done ? 'lightgrey' : 'lightblue',
+      backgroundColor: props.bought ? 'lightgrey' : 'lightblue',
       padding: '20px',
       height: '100%',
       display: 'flex',
@@ -59,7 +53,9 @@ const Task = (props) => {
             variant="subtitle2"
             color="text.primary"
             >
-                Due: {props.deadline}
+                {props.price !== undefined && props.price !== null
+                ? `Price: $${props.price}`
+                : 'Price: —'}
             </Typography>
         </Box>
         <Typography
@@ -69,6 +65,13 @@ const Task = (props) => {
         sx={{ fontStyle: 'italic' }}
         >
             {props.description}
+        </Typography>
+        <Typography
+        component="p"
+        variant="subtitle2"
+        align="center"
+        >
+            {props.urgency}
         </Typography>
         {props.visibility && (
             <Typography
@@ -88,33 +91,29 @@ const Task = (props) => {
         padding: '20px'
     }}
     >
-        {props.readOnly ? null : (
-            <>
-                <Button
-                variant="contained"
-                size="small"
-                color="success"
-                onClick={props.markDone}
-                endIcon={<CheckIcon />}
-                >
-                    Done 
-                </Button>
-                <Button
-                variant="contained"
-                size="small"
-                color="error"
-                onClick={props.deleteTask}
-                endIcon={<DeleteIcon />}
-                >
-                    Delete 
-                </Button>
-            </>
-        )}
+        <Button
+        variant="contained"
+        size="small"
+        color="success"
+        onClick={props.markBought}
+        endIcon={<CheckIcon />}
+        >
+            {props.bought ? 'Unbuy' : 'Bought'}
+        </Button>
+        <Button
+        variant="contained"
+        size="small"
+        color="error"
+        onClick={props.deleteItem}
+        endIcon={<DeleteIcon />}
+        >
+            Delete
+        </Button>
     </CardActions>
   </Card>
 </Grid>
     );
 };
 
-export default Task;
+export default Item;
 
