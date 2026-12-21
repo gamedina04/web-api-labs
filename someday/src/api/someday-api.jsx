@@ -40,11 +40,11 @@ export const getUserByUsername = async (username) => {
     return users.find(u => u.username === username);
 };
 
-export const getTasks = async (userId) => {
-    // Public and private tasks visible to logged in users, public only for not logged in
+export const getItems = async (userId) => {
+    // Public and private items visible to logged in users, public only for not logged in
     const url = userId
-        ? `http://localhost:9000/api/tasks/user/${userId}`
-        : `http://localhost:9000/api/tasks`;
+        ? `http://localhost:9000/api/items/user/${userId}`
+        : `http://localhost:9000/api/items`;
     const res = await fetch(
         url,
         {
@@ -54,9 +54,9 @@ export const getTasks = async (userId) => {
     return res.json(); 
 }; 
 
-export const addTask = async(data) => {
+export const addItem = async(data) => {
     const res = await fetch(
-        `http://localhost:9000/api/tasks`, 
+        `http://localhost:9000/api/items`, 
         {
             method: 'POST',
             headers: {
@@ -69,9 +69,9 @@ export const addTask = async(data) => {
     return res.json(); 
 }; 
 
-export const deleteTask = async (id) => {
+export const deleteItem = async (id) => {
     const res = fetch(
-        `http://localhost:9000/api/tasks/${id}`, 
+        `http://localhost:9000/api/items/${id}`, 
         {
             method: 'DELETE',
             headers: {
@@ -82,9 +82,9 @@ export const deleteTask = async (id) => {
     return res; 
 };
 
-export const updateTask = async (data) => {
+export const updateItem = async (data) => {
     const res = await fetch(
-        `http://localhost:9000/api/tasks/${data._id}`, 
+        `http://localhost:9000/api/items/${data._id}`, 
         {
             method: 'PUT',
             headers: {

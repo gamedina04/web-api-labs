@@ -1,15 +1,20 @@
 import Box from '@mui/material/Box';
 import TextField from '@mui/material/TextField';
+import MenuItem from '@mui/material/MenuItem';
 import Button from '@mui/material/Button';
 import AddIcon from '@mui/icons-material/Add';
 
-const AddTaskForm = (props) => {
+const AddItemForm = (props) => {
 
   return (
    <Box
    component="form"
    sx={{
-    '& .MuiOutlinedInput-root': { m: 1, width: '30ch' }, 
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    m: '0 auto',
+    '& .MuiOutlinedInput-root': { m: 1, width: '30ch' },
    }}
    onSubmit={props.submit}
    >
@@ -18,7 +23,7 @@ const AddTaskForm = (props) => {
         required
         id="outlined-required"
         name="title"
-        label="Task Title"
+        label="Item"
         slotProps={{ inputLabel: { shrink: true } }}
         value={props.formState?.title || ""}
         onChange={(event) => props.change(event)}
@@ -26,12 +31,12 @@ const AddTaskForm = (props) => {
     </div>
     <div>
       <TextField
-        required
-        name="deadline"
-        label="Deadline"
+        name="price"
+        label="Price"
         slotProps={{ inputLabel: { shrink: true } }}
-        type="date"
-        value={props.formState?.deadline || ""}
+        type="number"
+        inputProps={{ min: 0, step: '0.01' }}
+        value={props.formState?.price || ""}
         onChange={(event) => props.change(event)}
       />
     </div>
@@ -39,7 +44,7 @@ const AddTaskForm = (props) => {
       <TextField
         name="description"
         id="outlined-multiline-static"
-        label="Task Details"
+        label="Notes"
         slotProps={{ inputLabel: { shrink: true } }}
         multiline
         rows={4}
@@ -49,17 +54,17 @@ const AddTaskForm = (props) => {
     </div>
     <div>
       <TextField
-        name="priority"
-        id="outlined-priority"
-        label="Priority"
+        name="urgency"
+        id="outlined-urgency"
+        label="Urgency"
         slotProps={{ inputLabel: { shrink: true } }}
         select
-        value={props.formState?.priority || "Low"}
+        value={props.formState?.urgency || "Nice to have"}
         onChange={(event) => props.change(event)}
       >
-        <option value="Low">Low</option>
-        <option value="Medium">Medium</option>
-        <option value="High">High</option>
+        <MenuItem value="Nice to have">Nice to have</MenuItem>
+        <MenuItem value="Want">Want</MenuItem>
+        <MenuItem value="Need">Need</MenuItem>
       </TextField>
     </div>
     <div>
@@ -72,8 +77,8 @@ const AddTaskForm = (props) => {
         value={props.formState?.visibility || "private"}
         onChange={(event) => props.change(event)}
       >
-        <option value="private">Private</option>
-        <option value="public">Public</option>
+        <MenuItem value="private">Private</MenuItem>
+        <MenuItem value="public">Public</MenuItem>
       </TextField>
     </div>
     <div>
@@ -95,4 +100,4 @@ const AddTaskForm = (props) => {
   )
 };
 
-export default AddTaskForm;
+export default AddItemForm;

@@ -1,7 +1,7 @@
 import './App.css';
-import Task from './components/Task';
-import React, { useState, useEffect } from 'react';
-import AddTaskForm from './components/Form';
+import Item from './components/Item';
+import { useState, useEffect } from 'react';
+import AddItemForm from './components/Form';
 import Register from './components/Register';
 import Login from './components/Login';
 import Typography from '@mui/material/Typography';
@@ -10,59 +10,62 @@ import Grid from '@mui/material/Grid';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import LogoutIcon from '@mui/icons-material/Logout';
-import { getTasks, addTask, deleteTask, updateTask } from "./api/tasky-api";
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import { getItems, addItem, deleteItem, updateItem } from "./api/someday-api";
 
 function App() {
 
-    const [ taskState, setTaskState ] = useState({ tasks: [] });
+    const [ itemState, setItemState ] = useState({ items: [] });
     const [ authView, setAuthView ] = useState('register'); // 'register' | 'login'
     const [ isAuthenticated, setIsAuthenticated ] = useState(false);
+    // Guest mode: browse public items without an account, no creation allowed
+    const [ isGuest, setIsGuest ] = useState(false);
       // Logged-in user, populated on login (id is the user's _id)
       const [ user, setUser ] = useState({ id: null });
 
-    const loadTasks = () => {
-      // Public list when logged out and own tasks (private + public) when logged in
-      getTasks(user.id).then(tasks => {
-        setTaskState({ tasks: Array.isArray(tasks) ? tasks : [] });
+    const loadItems = () => {
+      // Public list when logged out and own items (private + public) when logged in
+      getItems(user.id).then(items => {
+        setItemState({ items: Array.isArray(items) ? items : [] });
       });
     };
 
-    // Reload the task list when the logged-in user changes
+    // Reload the item list when the logged-in user changes or guest mode is entered
     useEffect(() => {
-      loadTasks();
+      loadItems();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [user.id])
+    }, [user.id, isGuest])
 
     const [ formState, setFormState ] = useState({
     title: "",
     description: "",
-    deadline: "",
-      priority: "Low",
+      price: "",
+      urgency: "Nice to have",
       visibility: "private"
   });
 
 
-  const doneHandler = async (taskId) => {
-    const task = taskState.tasks.find(t => t._id === taskId);
-    if (!task) return;
-    const updated = await updateTask({ ...task, done: !task.done });
+  const boughtHandler = async (itemId) => {
+    const item = itemState.items.find(i => i._id === itemId);
+    if (!item) return;
+    const updated = await updateItem({ ...item, bought: !item.bought });
     if (updated?.code !== 200) {
       // Not allowed so sync with the server instead of editing
-      loadTasks();
+      loadItems();
       return;
     }
-    const tasks = taskState.tasks.map(t => t._id === taskId ? { ...t, done: !t.done } : t);
-    setTaskState({ tasks });
+    const items = itemState.items.map(i => i._id === itemId ? { ...i, bought: !i.bought } : i);
+    setItemState({ items });
   };
 
-  const deleteHandler = async (taskId) => {
-    const res = await deleteTask(taskId);
+  const deleteHandler = async (itemId) => {
+    const res = await deleteItem(itemId);
     if (res.status !== 204) {
       // Delete rejected, sync with server
-      loadTasks();
+      loadItems();
       return;
     }
-    setTaskState({ tasks: taskState.tasks.filter(t => t._id !== taskId) });
+    setItemState({ items: itemState.items.filter(i => i._id !== itemId) });
   };
 
     const formChangeHandler = (event) => {
@@ -75,11 +78,11 @@ function App() {
       case "description":
           form.description = event.target.value;
           break;
-      case "deadline":
-          form.deadline = event.target.value;
+      case "price":
+          form.price = event.target.value;
           break;
-      case "priority":
-        form.priority = event.target.value;
+      case "urgency":
+        form.urgency = event.target.value;
         break;
       case "visibility":
         form.visibility = event.target.value;
@@ -94,11 +97,11 @@ function App() {
   const formSubmitHandler = async (event) => {
     event.preventDefault();
     const form = { ...formState };
-    // Merge private tasks into the list of the logged-in user
-    const newTask = await addTask(form);
-    const merged = [newTask, ...(taskState.tasks || [])].filter(t => t && t._id);
-    setTaskState({ tasks: merged });
-    setFormState({ title: "", description: "", deadline: "", priority: "Low", visibility: "private" });
+    // Merge private items into the list of the logged-in user
+    const newItem = await addItem(form);
+    const merged = [newItem, ...(itemState.items || [])].filter(i => i && i._id);
+    setItemState({ items: merged });
+    setFormState({ title: "", description: "", price: "", urgency: "Nice to have", visibility: "private" });
   }
 
   const handleRegisterSuccess = () => {
@@ -107,17 +110,26 @@ function App() {
 
   const handleLoginSuccess = (userId) => {
     setIsAuthenticated(true);
+    setIsGuest(false);
     setUser({ id: userId });
-    // The useEffect on user.id loads the user's tasks
+    // The useEffect on user.id loads the user's items
+  };
+
+  const handleGuestMode = () => {
+    // Browse public items only, with no user and no creation rights
+    setIsGuest(true);
+    setIsAuthenticated(true);
+    setUser({ id: null });
   };
 
   const handleLogout = () => {
     // Drop the token and return to the logged-out view
     localStorage.removeItem('token');
     setIsAuthenticated(false);
+    setIsGuest(false);
     setUser({ id: null });
-    setTaskState({ tasks: [] });
-    // useEffect reloads the public task list
+    setItemState({ items: [] });
+    // useEffect reloads the public item list
   };
 
   // Show auth views until the user is logged in
@@ -131,17 +143,17 @@ function App() {
             align="center"
             gutterBottom
             sx={{
-              backgroundColor: 'primary.main',
+              background: 'linear-gradient(135deg, #ff9800, #f57c00)',
               textAlign: 'center',
-              color: 'lightblue',
+              color: 'white',
               padding: '20px',
               margin: '20px 0 40px 0',
               borderRadius: 2,
-              cornerRadius: '50%',
-              fontWeight: 'fontWeightLight'
+              fontWeight: 700,
+              letterSpacing: 1
             }}
           >
-            Tasky
+            Someday
           </Typography>
         </Container>
 
@@ -149,11 +161,13 @@ function App() {
           <Register
             onRegisterSuccess={handleRegisterSuccess}
             onSwitchToLogin={() => setAuthView('login')}
+            onGuest={handleGuestMode}
           />
         ) : (
           <Login
             onLoginSuccess={handleLoginSuccess}
             onSwitchToRegister={() => setAuthView('register')}
+            onGuest={handleGuestMode}
           />
         )}
       </div>
@@ -170,27 +184,39 @@ function App() {
         align="center"
         gutterBottom
         sx={{
-          backgroundColor: 'primary.main',
+          background: 'linear-gradient(135deg, #ff9800, #f57c00)',
           textAlign: 'center',
-          color: 'lightblue',
+          color: 'white',
           padding: '20px',
           margin: '20px 0 40px 0',
           borderRadius: 2,
-          cornerRadius: '50%',
-          fontWeight: 'fontWeightLight'
+          fontWeight: 700,
+          letterSpacing: 1
         }}
         >
-          Tasky
+          Someday
         </Typography>
         <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
+          {/* Guest and auth buttons */}
+          {isGuest && (
+            <Button
+              variant="outlined"
+              color="inherit"
+              sx={{ borderColor: 'white', mr: 2 }}
+              startIcon={<VisibilityIcon />}
+              disabled
+            >
+              Guest mode
+            </Button>
+          )}
           <Button
             variant="outlined"
             color="inherit"
-            sx={{ color: 'white', borderColor: 'white' }}
+            sx={{ borderColor: 'white' }}
             startIcon={<LogoutIcon />}
             onClick={handleLogout}
           >
-            Log out
+            {isGuest ? 'Exit guest mode' : 'Log out'}
           </Button>
         </Box>
         </Container>
@@ -202,21 +228,20 @@ function App() {
     alignItems="flex-start"
     justifyContent="center"
   >
-    {taskState.tasks.map((task) => (
-      <Task
-        title={task.title}
-        description={task.description}
-        deadline={task.deadline}
-        priority={task.priority}
-        done={task.done}
-        visibility={task.visibility}
-        key={task._id}
-        readOnly={!isAuthenticated}
-        markDone={() => doneHandler(task._id)}
-        deleteTask={() => deleteHandler(task._id)}
+    {itemState.items.map((item) => (
+      <Item
+        title={item.title}
+        description={item.description}
+        price={item.price}
+        urgency={item.urgency}
+        bought={item.bought}
+        visibility={item.visibility}
+        key={item._id}
+        markBought={isGuest ? undefined : () => boughtHandler(item._id)}
+        deleteItem={isGuest ? undefined : () => deleteHandler(item._id)}
       />
     ))}
-    <AddTaskForm formState={formState} submit={formSubmitHandler} change={formChangeHandler} />
+    {!isGuest && <AddItemForm formState={formState} submit={formSubmitHandler} change={formChangeHandler} />}
   </Grid>
 </Container>
 
@@ -226,7 +251,7 @@ function App() {
     borderTop: (theme) => `1px solid ${theme.palette.divider}`,
     my: 6,
     py: 6,
-    backgroundColor: 'primary.main',
+    background: 'linear-gradient(135deg, #ff9800, #f57c00)',
     color: 'white',
     borderRadius: 2,
     p: 2
