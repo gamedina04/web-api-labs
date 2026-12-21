@@ -7,6 +7,7 @@ import Container from '@mui/material/Container';
 import Alert from '@mui/material/Alert';
 import CircularProgress from '@mui/material/CircularProgress';
 import LoginIcon from '@mui/icons-material/Login';
+import VisibilityIcon from '@mui/icons-material/Visibility';
 import { loginUser, getUserByUsername } from '../api/someday-api';
 
 const Login = (props) => {
@@ -107,6 +108,16 @@ const Login = (props) => {
                         disabled={status.loading}
                     >
                         Need an account? Register
+                    </Button>
+                    <Button
+                        fullWidth
+                        variant="text"
+                        color="inherit"
+                        onClick={props.onGuest}
+                        disabled={status.loading}
+                        startIcon={<VisibilityIcon />}
+                    >
+                        Continue as guest
                     </Button>
                 </Box>
             </Box>

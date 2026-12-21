@@ -91,6 +91,7 @@ const Item = (props) => {
         padding: '20px'
     }}
     >
+        {props.markBought && (
         <Button
         variant="contained"
         size="small"
@@ -100,6 +101,8 @@ const Item = (props) => {
         >
             {props.bought ? 'Unbuy' : 'Bought'}
         </Button>
+        )}
+        {props.deleteItem && (
         <Button
         variant="contained"
         size="small"
@@ -109,6 +112,7 @@ const Item = (props) => {
         >
             Delete
         </Button>
+        )}
     </CardActions>
   </Card>
 </Grid>

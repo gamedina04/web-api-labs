@@ -10,6 +10,7 @@ import Grid from '@mui/material/Grid';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import LogoutIcon from '@mui/icons-material/Logout';
+import VisibilityIcon from '@mui/icons-material/Visibility';
 import { getItems, addItem, deleteItem, updateItem } from "./api/someday-api";
 
 function App() {
@@ -17,6 +18,8 @@ function App() {
     const [ itemState, setItemState ] = useState({ items: [] });
     const [ authView, setAuthView ] = useState('register'); // 'register' | 'login'
     const [ isAuthenticated, setIsAuthenticated ] = useState(false);
+    // Guest mode: browse public items without an account, no creation allowed
+    const [ isGuest, setIsGuest ] = useState(false);
       // Logged-in user, populated on login (id is the user's _id)
       const [ user, setUser ] = useState({ id: null });
 
@@ -27,11 +30,11 @@ function App() {
       });
     };
 
-    // Reload the item list when the logged-in user changes
+    // Reload the item list when the logged-in user changes or guest mode is entered
     useEffect(() => {
       loadItems();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [user.id])
+    }, [user.id, isGuest])
 
     const [ formState, setFormState ] = useState({
     title: "",
@@ -107,14 +110,23 @@ function App() {
 
   const handleLoginSuccess = (userId) => {
     setIsAuthenticated(true);
+    setIsGuest(false);
     setUser({ id: userId });
     // The useEffect on user.id loads the user's items
+  };
+
+  const handleGuestMode = () => {
+    // Browse public items only, with no user and no creation rights
+    setIsGuest(true);
+    setIsAuthenticated(true);
+    setUser({ id: null });
   };
 
   const handleLogout = () => {
     // Drop the token and return to the logged-out view
     localStorage.removeItem('token');
     setIsAuthenticated(false);
+    setIsGuest(false);
     setUser({ id: null });
     setItemState({ items: [] });
     // useEffect reloads the public item list
@@ -149,11 +161,13 @@ function App() {
           <Register
             onRegisterSuccess={handleRegisterSuccess}
             onSwitchToLogin={() => setAuthView('login')}
+            onGuest={handleGuestMode}
           />
         ) : (
           <Login
             onLoginSuccess={handleLoginSuccess}
             onSwitchToRegister={() => setAuthView('register')}
+            onGuest={handleGuestMode}
           />
         )}
       </div>
@@ -183,6 +197,17 @@ function App() {
           Someday
         </Typography>
         <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
+          {isGuest && (
+            <Button
+              variant="outlined"
+              color="inherit"
+              sx={{ color: 'white', borderColor: 'white', mr: 2 }}
+              startIcon={<VisibilityIcon />}
+              disabled
+            >
+              Guest mode
+            </Button>
+          )}
           <Button
             variant="outlined"
             color="inherit"
@@ -190,7 +215,7 @@ function App() {
             startIcon={<LogoutIcon />}
             onClick={handleLogout}
           >
-            Log out
+            {isGuest ? 'Exit guest mode' : 'Log out'}
           </Button>
         </Box>
         </Container>
@@ -211,11 +236,11 @@ function App() {
         bought={item.bought}
         visibility={item.visibility}
         key={item._id}
-        markBought={() => boughtHandler(item._id)}
-        deleteItem={() => deleteHandler(item._id)}
+        markBought={isGuest ? undefined : () => boughtHandler(item._id)}
+        deleteItem={isGuest ? undefined : () => deleteHandler(item._id)}
       />
     ))}
-    <AddItemForm formState={formState} submit={formSubmitHandler} change={formChangeHandler} />
+    {!isGuest && <AddItemForm formState={formState} submit={formSubmitHandler} change={formChangeHandler} />}
   </Grid>
 </Container>
 
