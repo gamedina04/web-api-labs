@@ -10,7 +10,11 @@ const AddItemForm = (props) => {
    <Box
    component="form"
    sx={{
-    '& .MuiOutlinedInput-root': { m: 1, width: '30ch' }, 
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    m: '0 auto',
+    '& .MuiOutlinedInput-root': { m: 1, width: '30ch' },
    }}
    onSubmit={props.submit}
    >

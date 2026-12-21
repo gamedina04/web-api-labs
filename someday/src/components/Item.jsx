@@ -20,7 +20,7 @@ const Item = (props) => {
            >
   <Card
     sx={{
-      backgroundColor: props.bought ? 'lightgrey' : 'lightblue',
+      backgroundColor: props.bought ? '#fff3e0' : '#fff8f1',
       padding: '20px',
       height: '100%',
       display: 'flex',
@@ -30,10 +30,11 @@ const Item = (props) => {
     <CardHeader
     title={props.title}
     sx={{
-        backgroundColor: 'white',
+        backgroundColor: '#ffe0b2',
         borderRadius: '3px',
         padding: '20px',
-        textAlign: 'center' 
+        textAlign: 'center',
+        color: '#3e2723'
     }}
     />
 

@@ -143,14 +143,14 @@ function App() {
             align="center"
             gutterBottom
             sx={{
-              backgroundColor: 'primary.main',
+              background: 'linear-gradient(135deg, #ff9800, #f57c00)',
               textAlign: 'center',
-              color: 'lightblue',
+              color: 'white',
               padding: '20px',
               margin: '20px 0 40px 0',
               borderRadius: 2,
-              cornerRadius: '50%',
-              fontWeight: 'fontWeightLight'
+              fontWeight: 700,
+              letterSpacing: 1
             }}
           >
             Someday
@@ -184,24 +184,25 @@ function App() {
         align="center"
         gutterBottom
         sx={{
-          backgroundColor: 'primary.main',
+          background: 'linear-gradient(135deg, #ff9800, #f57c00)',
           textAlign: 'center',
-          color: 'lightblue',
+          color: 'white',
           padding: '20px',
           margin: '20px 0 40px 0',
           borderRadius: 2,
-          cornerRadius: '50%',
-          fontWeight: 'fontWeightLight'
+          fontWeight: 700,
+          letterSpacing: 1
         }}
         >
           Someday
         </Typography>
         <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
+          {/* Guest and auth buttons */}
           {isGuest && (
             <Button
               variant="outlined"
               color="inherit"
-              sx={{ color: 'white', borderColor: 'white', mr: 2 }}
+              sx={{ borderColor: 'white', mr: 2 }}
               startIcon={<VisibilityIcon />}
               disabled
             >
@@ -211,7 +212,7 @@ function App() {
           <Button
             variant="outlined"
             color="inherit"
-            sx={{ color: 'white', borderColor: 'white' }}
+            sx={{ borderColor: 'white' }}
             startIcon={<LogoutIcon />}
             onClick={handleLogout}
           >
@@ -250,7 +251,7 @@ function App() {
     borderTop: (theme) => `1px solid ${theme.palette.divider}`,
     my: 6,
     py: 6,
-    backgroundColor: 'primary.main',
+    background: 'linear-gradient(135deg, #ff9800, #f57c00)',
     color: 'white',
     borderRadius: 2,
     p: 2
