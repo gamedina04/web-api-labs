@@ -5,17 +5,11 @@ import Item from '../items/itemModel';
 
 const router = express.Router();
 
-// Get all collections for the authenticated user
-router.get('/', asyncHandler(async (req, res) => {
-  const collections = await Collection.find({ userId: req.user._id })
-    .populate('items')
-    .sort({ updatedAt: -1 });
-  res.status(200).json(collections);
-}));
+// collectionsListRouter is mounted before the authenticated router in the app entry point
 
 // Create a new collection
 router.post('/', asyncHandler(async (req, res) => {
-  const { name } = req.body;
+  const { name, visibility } = req.body;
   if (!name || !name.trim()) {
     return res.status(400).json({ code: 400, msg: 'Collection name is required' });
   }
@@ -28,7 +22,8 @@ router.post('/', asyncHandler(async (req, res) => {
   const collection = new Collection({
     name: name.trim(),
     userId: req.user._id,
-    items: []
+    items: [],
+    visibility: visibility === 'public' ? 'public' : 'private'
   });
   await collection.save();
   res.status(201).json({ ...collection.toObject(), code: 201 });
@@ -82,6 +77,18 @@ router.put('/:id/items', asyncHandler(async (req, res) => {
   const item = await Item.findOne({ _id: itemId, userId: req.user._id });
   if (!item) {
     return res.status(404).json({ code: 404, msg: 'Item not found' });
+  }
+
+  // Items must have the same privacy as the collection they are added to
+  const itemVisibility = item.visibility || 'private';
+  const collectionVisibility = collection.visibility || 'private';
+  if (itemVisibility !== collectionVisibility) {
+    return res.status(400).json({
+      code: 400,
+      msg: itemVisibility === 'public'
+        ? 'Public items can only be added to public collections'
+        : 'Private items can only be added to private collections'
+    });
   }
 
   if (collection.items.includes(itemId)) {

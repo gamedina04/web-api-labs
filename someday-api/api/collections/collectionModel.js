@@ -10,6 +10,8 @@ const CollectionSchema = new Schema({
     maxlength: 100
   },
   items: [{ type: Schema.Types.ObjectId, ref: 'Item' }],
+  // Public collections appear in the unauthenticated listing, like public items
+  visibility: { type: String, enum: ["public", "private"], default: "private" },
   userId: {
     type: Schema.Types.ObjectId,
     ref: 'User',

@@ -100,6 +100,7 @@ export const updateItem = async (data) => {
 // --- Collections ---
 
 export const getCollections = async () => {
+    // The API decides that guests receive public collections only and logged-in users their own
     const res = await fetch(
         'http://localhost:9000/api/collections',
         { headers: authHeaders() }
@@ -107,13 +108,13 @@ export const getCollections = async () => {
     return res.json();
 };
 
-export const createCollection = async (name) => {
+export const createCollection = async (name, visibility) => {
     const res = await fetch(
         'http://localhost:9000/api/collections',
         {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', ...authHeaders() },
-            body: JSON.stringify({ name })
+            body: JSON.stringify({ name, visibility })
         }
     );
     return res.json();

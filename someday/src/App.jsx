@@ -36,12 +36,8 @@ function App() {
       });
     };
 
-    // Collections are only available to logged-in users (guests have no identity)
+    // Both guests and logged-in users can list collections and the API only returns public collections for guests and the logged-in user's collections
     const loadCollections = () => {
-      if (!user.id) {
-        setCollectionState({ collections: [] });
-        return;
-      }
       getCollections().then(collections => {
         setCollectionState({ collections: Array.isArray(collections) ? collections : [] });
       });
@@ -53,16 +49,7 @@ function App() {
       Promise.resolve(getItems(user.id)).then(items => {
         setItemState({ items: Array.isArray(items) ? items : [] });
       });
-      if (user.id) {
-        getCollections().then(collections => {
-          setCollectionState({ collections: Array.isArray(collections) ? collections : [] });
-        });
-      } else {
-        // Guest / logged-out: resolve the same way the server call would
-        Promise.resolve([]).then(collections => {
-          setCollectionState({ collections });
-        });
-      }
+      loadCollections();
     }, [user.id, isGuest])
 
     const [ formState, setFormState ] = useState({
@@ -135,8 +122,8 @@ function App() {
 
   // --- Collection handlers ---
 
-  const handleCreateCollection = async (name) => {
-    const result = await createCollection(name);
+  const handleCreateCollection = async (name, visibility) => {
+    const result = await createCollection(name, visibility || 'private');
     if (result && result._id) {
       setCollectionState(prev => ({
         collections: [...prev.collections, result]
@@ -307,14 +294,14 @@ function App() {
       />
     ))}
     {!isGuest && <AddItemForm formState={formState} submit={formSubmitHandler} change={formChangeHandler} />}
-    {!isGuest && (
+    {(!isGuest || collectionState.collections.length > 0) && (
       <Collections
         collections={collectionState.collections}
-        availableItems={itemState.items}
-        onCreate={handleCreateCollection}
-        onDelete={handleDeleteCollection}
-        onAddItem={handleAddItemToCollection}
-        onRemoveItem={handleRemoveItemFromCollection}
+        availableItems={isGuest ? undefined : itemState.items}
+        onCreate={isGuest ? undefined : handleCreateCollection}
+        onDelete={isGuest ? undefined : handleDeleteCollection}
+        onAddItem={isGuest ? undefined : handleAddItemToCollection}
+        onRemoveItem={isGuest ? undefined : handleRemoveItemFromCollection}
       />
     )}
   </Grid>

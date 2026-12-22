@@ -17,8 +17,17 @@ import IndeterminateCheckBoxIcon from '@mui/icons-material/IndeterminateCheckBox
 
 const Collections = (props) => {
     const [newName, setNewName] = useState('');
+    const [newVisibility, setNewVisibility] = useState('private');
     const [creating, setCreating] = useState(false);
     const [expanded, setExpanded] = useState({});
+    // Guests may not add items so the add-to-collection select stays disabled
+    const canAddItems = !!props.availableItems;
+
+    // Only items with the same privacy as the collection can be added to it
+    const itemsForVisibility = (visibility) => {
+        const items = Array.isArray(props.availableItems) ? props.availableItems : [];
+        return items.filter((item) => (item.visibility || 'private') === visibility);
+    };
 
     const toggleExpand = (id) => {
         setExpanded(prev => ({ ...prev, [id]: !prev[id] }));
@@ -29,7 +38,7 @@ const Collections = (props) => {
         const name = newName.trim();
         if (!name || creating) return;
         setCreating(true);
-        const result = await props.onCreate(name);
+        const result = await props.onCreate(name, newVisibility);
         setCreating(false);
         if (result && result.code === 201) {
             setNewName('');
@@ -52,11 +61,11 @@ const Collections = (props) => {
                 <Typography variant="h6">Collections</Typography>
             </Box>
 
-            {/* Create new collection */}
+            {/* Create new collection (logged-in users only) */}
             <Box
-                component="form"
+                component={props.onCreate ? 'form' : 'div'}
                 onSubmit={handleCreate}
-                sx={{ display: 'flex', gap: 1, mb: 2 }}
+                sx={{ display: 'flex', gap: 1, mb: 2, visibility: props.onCreate ? 'visible' : 'hidden' }}
             >
                 <TextField
                     size="small"
@@ -67,6 +76,18 @@ const Collections = (props) => {
                     sx={{ flexGrow: 1 }}
                     slotProps={{ inputLabel: { shrink: true } }}
                 />
+                <TextField
+                    size="small"
+                    select
+                    label="Visibility"
+                    value={newVisibility}
+                    onChange={(e) => setNewVisibility(e.target.value)}
+                    slotProps={{ inputLabel: { shrink: true } }}
+                    sx={{ width: 120 }}
+                >
+                    <MenuItem value="private">Private</MenuItem>
+                    <MenuItem value="public">Public</MenuItem>
+                </TextField>
                 <Button
                     type="submit"
                     variant="contained"
@@ -91,12 +112,14 @@ const Collections = (props) => {
                         <ListItem
                             disableGutters
                             secondaryAction={
-                                <IconButton
-                                    aria-label={`Delete ${collection.name}`}
-                                    onClick={() => props.onDelete(collection._id)}
-                                >
-                                    <DeleteIcon fontSize="small" />
-                                </IconButton>
+                                props.onDelete ? (
+                                    <IconButton
+                                        aria-label={`Delete ${collection.name}`}
+                                        onClick={() => props.onDelete(collection._id)}
+                                    >
+                                        <DeleteIcon fontSize="small" />
+                                    </IconButton>
+                                ) : null
                             }
                             sx={{
                                 borderRadius: 2,
@@ -114,6 +137,9 @@ const Collections = (props) => {
                                 <Typography sx={{ flexGrow: 1, fontWeight: 500 }}>
                                     {collection.name}
                                 </Typography>
+                                {collection.visibility === 'public' && (
+                                    <Chip size="small" label="Public" color="success" variant="outlined" />
+                                )}
                                 <Chip
                                     size="small"
                                     label={items.length}
@@ -139,36 +165,49 @@ const Collections = (props) => {
                                             }}
                                         >
                                             <Typography variant="body2">{item.title}</Typography>
-                                            <IconButton
-                                                size="small"
-                                                aria-label={`Remove ${item.title} from ${collection.name}`}
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    props.onRemoveItem(collection._id, item._id);
-                                                }}
-                                            >
-                                                <IndeterminateCheckBoxIcon fontSize="small" />
-                                            </IconButton>
+                                            {props.onRemoveItem && (
+                                                <IconButton
+                                                    size="small"
+                                                    aria-label={`Remove ${item.title} from ${collection.name}`}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        props.onRemoveItem(collection._id, item._id);
+                                                    }}
+                                                >
+                                                    <IndeterminateCheckBoxIcon fontSize="small" />
+                                                </IconButton>
+                                            )}
                                         </Box>
                                     ))}
-                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1 }}>
-                                        <TextField
-                                            size="small"
-                                            select
-                                            label="Add to collection"
-                                            value=""
-                                            onChange={(e) => {
-                                                props.onAddItem(collection._id, e.target.value);
-                                            }}
-                                            sx={{ flexGrow: 1 }}
-                                        >
-                                            {props.availableItems.map((item) => (
-                                                <MenuItem key={item._id} value={item._id}>
-                                                    {item.title}
-                                                </MenuItem>
-                                            ))}
-                                        </TextField>
-                                    </Box>
+                                    {canAddItems && (() => {
+                                        // Only items with matching privacy can join the collection
+                                        const eligible = itemsForVisibility(collection.visibility || 'private');
+                                        return (
+                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1 }}>
+                                                <TextField
+                                                    size="small"
+                                                    select
+                                                    label={`Add ${collection.visibility || 'private'} item`}
+                                                    value=""
+                                                    onChange={(e) => {
+                                                        props.onAddItem(collection._id, e.target.value);
+                                                    }}
+                                                    sx={{ flexGrow: 1 }}
+                                                >
+                                                    {eligible.length === 0 && (
+                                                        <MenuItem value="" disabled>
+                                                            No {(collection.visibility || 'private')} items available
+                                                        </MenuItem>
+                                                    )}
+                                                    {eligible.map((item) => (
+                                                        <MenuItem key={item._id} value={item._id}>
+                                                            {item.title}
+                                                        </MenuItem>
+                                                    ))}
+                                                </TextField>
+                                            </Box>
+                                        );
+                                    })()}
                                 </Box>
                             </Collapse>
                         </ListItem>
