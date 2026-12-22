@@ -96,3 +96,53 @@ export const updateItem = async (data) => {
     )
     return res.json(); 
 }; 
+
+// --- Collections ---
+
+export const getCollections = async () => {
+    const res = await fetch(
+        'http://localhost:9000/api/collections',
+        { headers: authHeaders() }
+    );
+    return res.json();
+};
+
+export const createCollection = async (name) => {
+    const res = await fetch(
+        'http://localhost:9000/api/collections',
+        {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...authHeaders() },
+            body: JSON.stringify({ name })
+        }
+    );
+    return res.json();
+};
+
+export const deleteCollection = async (id) => {
+    const res = await fetch(
+        `http://localhost:9000/api/collections/${id}`,
+        { method: 'DELETE', headers: authHeaders() }
+    );
+    return res;
+};
+
+export const addItemToCollection = async (collectionId, itemId) => {
+    const res = await fetch(
+        `http://localhost:9000/api/collections/${collectionId}/items`,
+        {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', ...authHeaders() },
+            body: JSON.stringify({ itemId })
+        }
+    );
+    return res.json();
+};
+
+export const removeItemFromCollection = async (collectionId, itemId) => {
+    const res = await fetch(
+        `http://localhost:9000/api/collections/${collectionId}/items/${itemId}`,
+        { method: 'DELETE', headers: authHeaders() }
+    );
+    return res.json();
+};
