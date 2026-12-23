@@ -2,6 +2,7 @@ import './App.css';
 import Item from './components/Item';
 import { useState, useEffect } from 'react';
 import AddItemForm from './components/Form';
+import Collections from './components/Collections';
 import Register from './components/Register';
 import Login from './components/Login';
 import Typography from '@mui/material/Typography';
@@ -11,11 +12,16 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import LogoutIcon from '@mui/icons-material/Logout';
 import VisibilityIcon from '@mui/icons-material/Visibility';
-import { getItems, addItem, deleteItem, updateItem } from "./api/someday-api";
+import {
+    getItems, addItem, deleteItem, updateItem,
+    getCollections, createCollection, deleteCollection,
+    addItemToCollection, removeItemFromCollection
+} from "./api/someday-api";
 
 function App() {
 
     const [ itemState, setItemState ] = useState({ items: [] });
+    const [ collectionState, setCollectionState ] = useState({ collections: [] });
     const [ authView, setAuthView ] = useState('register'); // 'register' | 'login'
     const [ isAuthenticated, setIsAuthenticated ] = useState(false);
     // Guest mode: browse public items without an account, no creation allowed
@@ -30,10 +36,20 @@ function App() {
       });
     };
 
-    // Reload the item list when the logged-in user changes or guest mode is entered
+    // Both guests and logged-in users can list collections and the API only returns public collections for guests and the logged-in user's collections
+    const loadCollections = () => {
+      getCollections().then(collections => {
+        setCollectionState({ collections: Array.isArray(collections) ? collections : [] });
+      });
+    };
+
+    // Reload items and collections when the logged-in user changes or guest mode is entered
     useEffect(() => {
-      loadItems();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+      // Fire both loaders; setState updates happen in their async callbacks
+      Promise.resolve(getItems(user.id)).then(items => {
+        setItemState({ items: Array.isArray(items) ? items : [] });
+      });
+      loadCollections();
     }, [user.id, isGuest])
 
     const [ formState, setFormState ] = useState({
@@ -104,6 +120,40 @@ function App() {
     setFormState({ title: "", description: "", price: "", urgency: "Nice to have", visibility: "private" });
   }
 
+  // --- Collection handlers ---
+
+  const handleCreateCollection = async (name, visibility) => {
+    const result = await createCollection(name, visibility || 'private');
+    if (result && result._id) {
+      setCollectionState(prev => ({
+        collections: [...prev.collections, result]
+      }));
+    }
+    return result;
+  };
+
+  const handleDeleteCollection = async (collectionId) => {
+    const res = await deleteCollection(collectionId);
+    if (res.ok) {
+      setCollectionState({
+        collections: collectionState.collections.filter(c => c._id !== collectionId)
+      });
+    } else {
+      loadCollections();
+    }
+  };
+
+  const handleAddItemToCollection = async (collectionId, itemId) => {
+    await addItemToCollection(collectionId, itemId);
+    // Refresh from the server so populated item lists are accurate
+    loadCollections();
+  };
+
+  const handleRemoveItemFromCollection = async (collectionId, itemId) => {
+    await removeItemFromCollection(collectionId, itemId);
+    loadCollections();
+  };
+
   const handleRegisterSuccess = () => {
     setAuthView('login');
   };
@@ -120,6 +170,7 @@ function App() {
     setIsGuest(true);
     setIsAuthenticated(true);
     setUser({ id: null });
+    // Guests don't have collections, so loadCollections clears them
   };
 
   const handleLogout = () => {
@@ -129,6 +180,7 @@ function App() {
     setIsGuest(false);
     setUser({ id: null });
     setItemState({ items: [] });
+    setCollectionState({ collections: [] });
     // useEffect reloads the public item list
   };
 
@@ -242,6 +294,16 @@ function App() {
       />
     ))}
     {!isGuest && <AddItemForm formState={formState} submit={formSubmitHandler} change={formChangeHandler} />}
+    {(!isGuest || collectionState.collections.length > 0) && (
+      <Collections
+        collections={collectionState.collections}
+        availableItems={isGuest ? undefined : itemState.items}
+        onCreate={isGuest ? undefined : handleCreateCollection}
+        onDelete={isGuest ? undefined : handleDeleteCollection}
+        onAddItem={isGuest ? undefined : handleAddItemToCollection}
+        onRemoveItem={isGuest ? undefined : handleRemoveItemFromCollection}
+      />
+    )}
   </Grid>
 </Container>
 

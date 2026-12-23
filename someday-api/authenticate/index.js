@@ -25,4 +25,26 @@ const authenticate = async (request, response, next) => {
     }
 };
 
+// Attaches request.user when a valid token is present, otherwise continues as guest
+const optionalAuth = async (request, response, next) => {
+    try {
+        const authHeader = request.headers.authorization;
+        if (!authHeader) return next();
+
+        const token = authHeader.split(" ")[1];
+        if (!token) return next();
+
+        const decoded = await jwt.verify(token, process.env.SECRET);
+        const user = await User.findByUserName(decoded.username);
+        if (user) {
+            request.user = user;
+        }
+        next();
+    } catch (err) {
+        // Invalid or expired token so treat the request as a guest one
+        next();
+    }
+};
+
+export { optionalAuth };
 export default authenticate;

@@ -56,7 +56,7 @@ const Item = (props) => {
             >
                 {props.price !== undefined && props.price !== null
                 ? `Price: $${props.price}`
-                : 'Price: —'}
+                : 'Price: '}
             </Typography>
         </Box>
         <Typography
